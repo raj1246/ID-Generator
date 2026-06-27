@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block page_title %}Admin Panel{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Admin Panel</h1>
+    <p>Manage master data, users, and system settings.</p>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+    <button class="tab-btn" onclick="showTab('org')">Org Settings</button>
+    <button class="tab-btn" onclick="showTab('offices')">Offices</button>
+    <button class="tab-btn" onclick="showTab('doctypes')">Doc Types</button>
+    <button class="tab-btn" onclick="showTab('classifications')">Classifications</button>
+    <button class="tab-btn" onclick="showTab('parts')">Part Controls</button>
+    <button class="tab-btn" onclick="showTab('versions')">Versions</button>
+    <button class="tab-btn" onclick="showTab('users')">Users</button>
+    <button class="tab-btn" onclick="showTab('metafields')">Meta Fields</button>
+</div>
+
+<!-- ORG SETTINGS -->
+<div id="tab-org" class="tab-section">
+    <div class="card" style="max-width:480px">
+        <div class="card-title">Organization Settings</div>
+        <p style="margin:8px 0 20px; color:var(--text-secondary)">
+            Current: <strong>{{ org.code }}</strong> — {{ org.name }}
+        </p>
+        <form method="POST" action="/admin/org/update">
+            <div class="form-group" style="margin-bottom:16px">
+                <label class="form-label">Org Code (4 chars)</label>
+                <input class="form-control" name="code" maxlength="4" value="{{ org.code }}"
+                    oninput="this.value=this.value.toUpperCase()">
+            </div>
+            <div class="form-group" style="margin-bottom:20px">
+                <label class="form-label">Org Full Name</label>
+                <input class="form-control" name="name" value="{{ org.name }}">
+            </div>
+            <button class="btn btn-primary" type="submit">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<!-- OFFICES -->
+<div id="tab-offices" class="tab-section" style="display:none">
+    <div class="card" style="max-width:600px; margin-bottom:20px">
+        <div class="card-title">Add New Office</div>
+        <form method="POST" action="/admin/offices/add"
+            style="display:flex; gap:10px; margin-top:16px; align-items:flex-end">
+            <div class="form-group" style="flex:1">
+                <label class="form-label">Code (max 7 chars)</label>
+                <input class="form-control" name="code" maxlength="7" oninput="this.value=this.value.toUpperCase()">
+            </div>
+            <div class="form-group" style="flex:2">
+                <label class="form-label">Full Name</label>
+                <input class="form-control" name="name">
+            </div>
+            <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+    </div>
+    <div class="table-wrap" style="max-width:600px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for office in offices %}
+                <tr>
+                    <td class="doc-id">{{ office.code }}</td>
+                    <td>{{ office.name }}</td>
+                    <td>
+                        <form method="POST" action="/admin/offices/remove/{{ office.code }}">
+                            <button class="btn btn-danger btn-sm" type="submit"
+                                onclick="return confirm('Remove {{ office.code }}?')">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- DOC TYPES -->
+<div id="tab-doctypes" class="tab-section" style="display:none">
+    <div class="card" style="max-width:600px; margin-bottom:20px">
+        <div class="card-title">Add New Doc Type</div>
+        <form method="POST" action="/admin/doctypes/add"
+            style="display:flex; gap:10px; margin-top:16px; align-items:flex-end">
+            <div class="form-group" style="flex:1">
+                <label class="form-label">Code (max 4 chars)</label>
+                <input class="form-control" name="code" maxlength="4" oninput="this.value=this.value.toUpperCase()">
+            </div>
+            <div class="form-group" style="flex:2">
+                <label class="form-label">Description</label>
+                <input class="form-control" name="desc">
+            </div>
+            <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+    </div>
+    <div class="table-wrap" style="max-width:600px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dt in doc_types %}
+                <tr>
+                    <td class="doc-id">{{ dt.code }}</td>
+                    <td>{{ dt.desc }}</td>
+                    <td>
+                        <form method="POST" action="/admin/doctypes/remove/{{ dt.code }}">
+                            <button class="btn btn-danger btn-sm" type="submit"
+                                onclick="return confirm('Remove {{ dt.code }}?')">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- CLASSIFICATIONS -->
+<div id="tab-classifications" class="tab-section" style="display:none">
+    <div class="card" style="max-width:600px; margin-bottom:20px">
+        <div class="card-title">Add New Classification</div>
+        <form method="POST" action="/admin/classifications/add"
+            style="display:flex; gap:10px; margin-top:16px; align-items:flex-end">
+            <div class="form-group" style="flex:1">
+                <label class="form-label">Code</label>
+                <input class="form-control" name="code" maxlength="4">
+            </div>
+            <div class="form-group" style="flex:2">
+                <label class="form-label">Definition</label>
+                <input class="form-control" name="definition">
+            </div>
+            <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+    </div>
+    <div class="table-wrap" style="max-width:600px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Definition</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in classes %}
+                <tr>
+                    <td class="doc-id">{{ c.code }}</td>
+                    <td>{{ c.definition }}</td>
+                    <td>
+                        <form method="POST" action="/admin/classifications/remove/{{ c.code }}">
+                            <button class="btn btn-danger btn-sm" type="submit"
+                                onclick="return confirm('Remove {{ c.code }}?')">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PART CONTROLS -->
+<div id="tab-parts" class="tab-section" style="display:none">
+    <div class="card" style="max-width:600px; margin-bottom:20px">
+        <div class="card-title">Add New Part Control</div>
+        <form method="POST" action="/admin/parts/add"
+            style="display:flex; gap:10px; margin-top:16px; align-items:flex-end">
+            <div class="form-group" style="flex:1">
+                <label class="form-label">Code (max 2 chars)</label>
+                <input class="form-control" name="code" maxlength="2" oninput="this.value=this.value.toUpperCase()">
+            </div>
+            <div class="form-group" style="flex:2">
+                <label class="form-label">Description</label>
+                <input class="form-control" name="desc">
+            </div>
+            <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+    </div>
+    <div class="table-wrap" style="max-width:600px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in parts %}
+                <tr>
+                    <td class="doc-id">{{ p.code }}</td>
+                    <td>{{ p.desc }}</td>
+                    <td>
+                        <form method="POST" action="/admin/parts/remove/{{ p.code }}">
+                            <button class="btn btn-danger btn-sm" type="submit"
+                                onclick="return confirm('Remove {{ p.code }}?')">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- VERSIONS -->
+<div id="tab-versions" class="tab-section" style="display:none">
+    <div class="card" style="max-width:600px; margin-bottom:20px">
+        <div class="card-title">Add New Version</div>
+        <form method="POST" action="/admin/versions/add"
+            style="display:flex; gap:10px; margin-top:16px; align-items:flex-end">
+            <div class="form-group" style="flex:1">
+                <label class="form-label">Code (e.g. V1, V1.1)</label>
+                <input class="form-control" name="code">
+            </div>
+            <div class="form-group" style="flex:2">
+                <label class="form-label">Description</label>
+                <input class="form-control" name="desc">
+            </div>
+            <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+    </div>
+    <div class="table-wrap" style="max-width:600px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in versions %}
+                <tr>
+                    <td class="doc-id">{{ v.code }}</td>
+                    <td>{{ v.desc }}</td>
+                    <td>
+                        <form method="POST" action="/admin/versions/remove/{{ v.code }}">
+                            <button class="btn btn-danger btn-sm" type="submit"
+                                onclick="return confirm('Remove {{ v.code }}?')">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- USERS -->
+<div id="tab-users" class="tab-section" style="display:none">
+    <div class="card" style="max-width:480px; margin-bottom:20px">
+        <div class="card-title">Add New User</div>
+        <form method="POST" action="/admin/users/add">
+            <div class="form-grid" style="margin-top:16px">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input class="form-control" name="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input class="form-control" type="password" name="password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select class="form-control" name="role">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Org Code</label>
+                    <input class="form-control" name="org" maxlength="4" value="{{ org.code }}"
+                        oninput="this.value=this.value.toUpperCase()">
+                </div>
+            </div>
+            <br>
+            <button class="btn btn-primary" type="submit">Create User</button>
+        </form>
+    </div>
+    <div class="table-wrap" style="max-width:640px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Org</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>
+                        <span class="badge badge-{{ user.role }}">
+                            {{ user.role }}
+                        </span>
+                    </td>
+                    <td>{{ user.org if user.org else "—" }}</td>
+                    <td>
+                        {% if user.get('active', True) %}
+                        <span class="badge badge-active">Active</span>
+                        {% else %}
+                        <span class="badge badge-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="/admin/users/toggle/{{ user._id }}">
+                            <button class="btn btn-secondary btn-sm" type="submit">
+                                {% if user.get('active', True) %}
+                                Deactivate
+                                {% else %}
+                                Activate
+                                {% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!--metafields -->
+<!-- META FIELDS -->
+<div id="tab-metafields" class="tab-section" style="display:none">
+    <div class="card" style="max-width:600px; margin-bottom:20px">
+        <div class="card-title">Add New Metadata Field</div>
+        <p style="color:var(--text-secondary); font-size:13px; margin:8px 0 16px">
+            These fields appear on the Generate form for all users to fill in.
+        </p>
+        <form method="POST" action="/admin/metafields/add"
+            style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap">
+            <div class="form-group" style="flex:2; min-width:160px">
+                <label class="form-label">Field Name</label>
+                <input class="form-control" name="name" placeholder="e.g. Author, Budget Code">
+            </div>
+            <div class="form-group" style="flex:1; min-width:120px">
+                <label class="form-label">Type</label>
+                <select class="form-control" name="field_type">
+                    <option value="text">Text</option>
+                    <option value="number">Number</option>
+                    <option value="date">Date</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex:1; min-width:100px">
+                <label class="form-label">Required?</label>
+                <select class="form-control" name="required">
+                    <option value="false">Optional</option>
+                    <option value="true">Required</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Add Field</button>
+        </form>
+    </div>
+
+    <div class="table-wrap" style="max-width:600px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th>Type</th>
+                    <th>Required</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for field in meta_fields %}
+                <tr>
+                    <td>{{ field.name }}</td>
+                    <td>
+                        <span class="badge badge-user">{{ field.field_type }}</span>
+                    </td>
+                    <td>
+                        {% if field.required %}
+                        <span class="badge badge-active">Yes</span>
+                        {% else %}
+                        <span class="badge badge-inactive">No</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="/admin/metafields/remove/{{ field.name }}">
+                            <button class="btn btn-danger btn-sm" type="submit"
+                                onclick="return confirm('Remove {{ field.name }}?')">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if meta_fields|length == 0 %}
+                <tr>
+                    <td colspan="4" style="text-align:center; color:var(--text-muted); padding:24px">
+                        No metadata fields defined yet.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- TAB SCRIPT -->
+<script>
+    function showTab(name) {
+        document.querySelectorAll(".tab-section").forEach(t => t.style.display = "none");
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.getElementById("tab-" + name).style.display = "block";
+        event.target.classList.add("active");
+    }
+    const params = new URLSearchParams(window.location.search);
+    const activeTab = params.get("tab") || "org";
+    showTab({ target: document.querySelector(".tab-btn") }, activeTab);
+
+    // Activate correct tab button on load
+    const tabNames = ["org", "offices", "doctypes", "classifications", "parts", "versions", "users", "metafields"];
+    const idx = tabNames.indexOf(activeTab);
+    document.querySelectorAll(".tab-btn")[idx >= 0 ? idx : 0].classList.add("active");
+    document.getElementById("tab-" + activeTab).style.display = "block";
+</script>
+
+{% endblock %}

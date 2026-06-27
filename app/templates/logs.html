@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block page_title %}Audit Log{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Audit Log</h1>
+    <p>Showing {{ logs|length }} of {{ total }} entries</p>
+</div>
+
+<!-- FILTERS -->
+<form method="GET" action="/logs">
+    <div class="search-bar">
+        <select class="form-control" name="action" style="width:160px">
+            <option value="">All Actions</option>
+            <option value="LOGIN" {% if f_action=="LOGIN" %}selected{% endif %}>Login</option>
+            <option value="LOGOUT" {% if f_action=="LOGOUT" %}selected{% endif %}>Logout</option>
+            <option value="GENERATE" {% if f_action=="GENERATE" %}selected{% endif %}>Generate</option>
+            <option value="ADMIN" {% if f_action=="ADMIN" %}selected{% endif %}>Admin</option>
+            <option value="EXPORT" {% if f_action=="EXPORT" %}selected{% endif %}>Export</option>
+        </select>
+        <input class="form-control" name="user" value="{{ f_user }}" placeholder="Search user..." style="width:180px">
+        <button class="btn btn-primary" type="submit">Filter</button>
+        <a class="btn btn-secondary" href="/logs">Clear</a>
+    </div>
+</form>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Action</th>
+                <th>User</th>
+                <th>Document ID</th>
+                <th>Detail</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td style="color:var(--text-muted)">
+                    {{ loop.index + (page - 1) * 50 }}
+                </td>
+                <td><strong>{{ log.action }}</strong></td>
+                <td>{{ log.user }}</td>
+                <td class="doc-id">
+                    {{ log.document_id if log.document_id else "—" }}
+                </td>
+                <td style="color:var(--text-secondary)">
+                    {{ log.detail if log.detail else "—" }}
+                </td>
+                <td style="color:var(--text-muted); font-size:12.5px">
+                    {{ log.timestamp }}
+                </td>
+            </tr>
+            {% endfor %}
+            {% if logs|length == 0 %}
+            <tr>
+                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:32px">
+                    No log entries found.
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+{% if total_pages > 1 %}
+<div style="margin-top:16px; display:flex; gap:8px; align-items:center">
+    {% if page > 1 %}
+    <a class="btn btn-secondary btn-sm" href="/logs?action={{ f_action }}&user={{ f_user }}&page={{ page - 1 }}">
+        ← Previous
+    </a>
+    {% endif %}
+    <span style="color:var(--text-muted); font-size:13px">
+        Page {{ page }} of {{ total_pages }}
+    </span>
+    {% if page < total_pages %} <a class="btn btn-secondary btn-sm"
+        href="/logs?action={{ f_action }}&user={{ f_user }}&page={{ page + 1 }}">
+        Next →
+        </a>
+        {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

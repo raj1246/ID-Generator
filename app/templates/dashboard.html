@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- STATS GRID -->
+<div class="stats-grid">
+    <div class="stat-card accent">
+        <div class="stat-label">Total Documents</div>
+        <div class="stat-value">{{ total_docs }}</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-label">This Year ({{ current_year }})</div>
+        <div class="stat-value">{{ yearly_docs }}</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value">{{ total_users }}</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-label">Total Offices</div>
+        <div class="stat-value">{{ total_offices }}</div>
+    </div>
+</div>
+
+<!-- CHARTS GRID -->
+<div class="charts-grid">
+
+    <div class="chart-card">
+        <h3>Documents per Office</h3>
+        <div id="office-data" data-labels='{{ office_stats | map(attribute="_id") | list | tojson | safe }}'
+            data-values='{{ office_stats | map(attribute="count") | list | tojson | safe }}' style="display:none">
+        </div>
+        <canvas id="officeChart" height="200"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Documents per Type</h3>
+        <div id="type-data" data-labels='{{ type_stats | map(attribute="_id") | list | tojson | safe }}'
+            data-values='{{ type_stats | map(attribute="count") | list | tojson | safe }}' style="display:none">
+        </div>
+        <canvas id="typeChart" height="200"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Monthly Volume ({{ current_year }})</h3>
+        <div id="monthly-data" data-values='{{ monthly_counts | tojson | safe }}' style="display:none">
+        </div>
+        <canvas id="monthlyChart" height="200"></canvas>
+    </div>
+
+</div>
+
+<!-- RECENT ACTIVITY -->
+<div class="card">
+    <div class="card-title">Recent Activity</div>
+    <div class="table-wrap" style="margin-top:16px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>User</th>
+                    <th>Document ID</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                    <td><strong>{{ log.action }}</strong></td>
+                    <td>{{ log.user }}</td>
+                    <td class="doc-id">
+                        {{ log.document_id if log.document_id else "—" }}
+                    </td>
+                    <td style="color: var(--text-muted); font-size:12.5px">
+                        {{ log.timestamp }}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if recent_logs|length == 0 %}
+                <tr>
+                    <td colspan="4" style="text-align:center; color:var(--text-muted)">
+                        No activity yet.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    function safeParseJSON(str) {
+        try {
+            const parsed = JSON.parse(str);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+    }
+
+    const chartDefaults = {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    };
+
+    // Chart 1 — Office
+    const od = document.getElementById("office-data");
+    new Chart(document.getElementById("officeChart"), {
+        type: "bar",
+        data: {
+            labels: safeParseJSON(od.dataset.labels),
+            datasets: [{
+                data: safeParseJSON(od.dataset.values),
+                backgroundColor: "rgba(79,70,229,0.15)",
+                borderColor: "rgba(79,70,229,0.8)",
+                borderWidth: 1.5,
+                borderRadius: 4
+            }]
+        },
+        options: chartDefaults
+    });
+
+    // Chart 2 — Doc Type
+    const td = document.getElementById("type-data");
+    new Chart(document.getElementById("typeChart"), {
+        type: "bar",
+        data: {
+            labels: safeParseJSON(td.dataset.labels),
+            datasets: [{
+                data: safeParseJSON(td.dataset.values),
+                backgroundColor: "rgba(16,185,129,0.15)",
+                borderColor: "rgba(16,185,129,0.8)",
+                borderWidth: 1.5,
+                borderRadius: 4
+            }]
+        },
+        options: chartDefaults
+    });
+
+    // Chart 3 — Monthly
+    const md = document.getElementById("monthly-data");
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "line",
+        data: {
+            labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            datasets: [{
+                data: safeParseJSON(md.dataset.values),
+                borderColor: "rgba(245,158,11,0.9)",
+                backgroundColor: "rgba(245,158,11,0.08)",
+                fill: true,
+                tension: 0.4,
+                pointRadius: 3,
+                pointBackgroundColor: "rgba(245,158,11,0.9)"
+            }]
+        },
+        options: chartDefaults
+    });
+</script>
+
+{% endblock %}

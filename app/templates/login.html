@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login — DocSeq</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+
+<body>
+    <div class="login-page">
+        <div class="login-card">
+            <div class="login-logo">
+                <div class="logo-icon">DS</div>
+                <h1>DocSeq</h1>
+                <p>Document Registry System</p>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            {% for msg in messages %}
+            <div class="flash flash-error" style="margin-bottom:16px">
+                {{ msg }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/login">
+                <div class="form-group" style="margin-bottom:16px">
+                    <label class="form-label">Username</label>
+                    <input class="form-control" name="username" autofocus placeholder="Enter username">
+                </div>
+                <div class="form-group" style="margin-bottom:24px">
+                    <label class="form-label">Password</label>
+                    <input class="form-control" type="password" name="password" placeholder="Enter password">
+                </div>
+                <button class="btn btn-primary" type="submit" style="width:100%">Sign In</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.document_id }}{% endblock %}
+{% block page_title %}Document Detail{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1 class="doc-id" style="font-size:20px">{{ doc.document_id }}</h1>
+    <p>{{ doc.title }}</p>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+
+    <div class="card">
+        <div class="card-title">Document Info</div>
+        <table style="margin-top:12px">
+            <tbody>
+                <tr>
+                    <td style="color:var(--text-muted); width:140px; padding:8px 0">
+                        Document ID
+                    </td>
+                    <td class="doc-id">{{ doc.document_id }}</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--text-muted); padding:8px 0">Title</td>
+                    <td>{{ doc.title }}</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--text-muted); padding:8px 0">Created By</td>
+                    <td>{{ doc.created_by }}</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--text-muted); padding:8px 0">Created At</td>
+                    <td style="font-size:13px">{{ doc.created_at }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Metadata</div>
+        <table style="margin-top:12px">
+            <tbody>
+                <tr>
+                    <td style="color:var(--text-muted); width:140px; padding:8px 0">Org</td>
+                    <td>{{ doc.metadata.org }}</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--text-muted); padding:8px 0">Office</td>
+                    <td>{{ doc.metadata.office }}</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--text-muted); padding:8px 0">Project</td>
+                    <td>{{ doc.metadata.project }}</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--text-muted); padding:8px 0">Doc Type</td>
+                    <td>{{ doc.metadata.doc_type }}</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--text-muted); padding:8px 0">Classification</td>
+                    <td>{{ doc.metadata.classification }}</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--text-muted); padding:8px 0">Part Control</td>
+                    <td>{{ doc.metadata.part_control }}</td>
+                </tr>
+                <tr>
+                    <td style="color:var(--text-muted); padding:8px 0">Version</td>
+                    <td>{{ doc.metadata.version }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% if doc.meta and doc.meta.keys()|list|length > 0 %}
+<br>
+<div class="card">
+    <div class="card-title">Additional Fields</div>
+    <table style="margin-top:12px">
+        <tbody>
+            {% for key, value in doc.meta.items() %}
+            <tr>
+                <td style="color:var(--text-muted); width:200px; padding:8px 0">
+                    {{ key }}
+                </td>
+                <td>{{ value }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<br>
+<a class="btn btn-secondary" href="/documents">← Back to Registry</a>
+
+{% endblock %}

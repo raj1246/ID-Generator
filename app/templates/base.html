@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DocSeq{% endblock %} — DocSeq</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+</head>
+
+<body>
+
+    <!-- ── SIDEBAR ─────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-logo">
+            <div class="logo-icon">DS</div>
+            <div>
+                <div class="logo-text label-hide">DocSeq</div>
+                <div class="logo-sub label-hide">Document Registry</div>
+            </div>
+        </div>
+
+        <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">
+            <span id="toggle-icon">◀</span>
+        </button>
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-section-label">Main</div>
+
+            <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                <span class="nav-icon">⊞</span>
+                <span class="nav-label label-hide">Home</span>
+            </a>
+
+            <a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">
+                <span class="nav-icon">◈</span>
+                <span class="nav-label label-hide">Dashboard</span>
+            </a>
+
+            <a href="/documents" class="nav-link {% if request.path == '/documents' %}active{% endif %}">
+                <span class="nav-icon">≡</span>
+                <span class="nav-label label-hide">Documents</span>
+            </a>
+
+            <a href="/new" class="nav-link {% if request.path == '/new' %}active{% endif %}">
+                <span class="nav-icon">＋</span>
+                <span class="nav-label label-hide">Generate ID</span>
+            </a>
+
+            <div class="nav-section-label">System</div>
+
+            <a href="/logs" class="nav-link {% if request.path == '/logs' %}active{% endif %}">
+                <span class="nav-icon">⏱</span>
+                <span class="nav-label label-hide">Audit Log</span>
+            </a>
+
+            <a href="/export" class="nav-link">
+                <span class="nav-icon">↓</span>
+                <span class="nav-label label-hide">Export Excel</span>
+            </a>
+
+            {% if current_user.is_authenticated and current_user.role == 'admin' %}
+            <a href="/admin" class="nav-link {% if request.path == '/admin' %}active{% endif %}">
+                <span class="nav-icon">⚙</span>
+                <span class="nav-label label-hide">Admin Panel</span>
+            </a>
+            {% endif %}
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-chip">
+                <div class="user-avatar">
+                    {{ current_user.username[0].upper() if current_user.is_authenticated else '?' }}
+                </div>
+                <div class="label-hide">
+                    <div class="user-name">{{ current_user.username if current_user.is_authenticated }}</div>
+                    <div class="user-role">{{ current_user.role if current_user.is_authenticated }}</div>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- ── MAIN WRAP ────────────────────────────────────── -->
+    <div class="main-wrap" id="main-wrap">
+
+        <!-- TOPBAR -->
+        <div class="topbar">
+            <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+            <div class="topbar-right">
+                {% if current_user.is_authenticated %}
+                <span>{{ current_user.username }}</span>
+                <a href="/logout" class="topbar-logout">Sign out</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash-list" style="padding: 16px 32px 0;">
+            {% for msg in messages %}
+            <div class="flash flash-info">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- PAGE CONTENT -->
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+
+    </div>
+
+    <!-- ── SIDEBAR TOGGLE SCRIPT ───────────────────────── -->
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const mainWrap = document.getElementById("main-wrap");
+        const toggleIcon = document.getElementById("toggle-icon");
+        let collapsed = localStorage.getItem("sidebar-collapsed") === "true";
+
+        function applyState() {
+            if (collapsed) {
+                sidebar.classList.add("collapsed");
+                mainWrap.classList.add("collapsed");
+                toggleIcon.textContent = "▶";
+            } else {
+                sidebar.classList.remove("collapsed");
+                mainWrap.classList.remove("collapsed");
+                toggleIcon.textContent = "◀";
+            }
+        }
+
+        function toggleSidebar() {
+            collapsed = !collapsed;
+            localStorage.setItem("sidebar-collapsed", collapsed);
+            applyState();
+        }
+
+        applyState();
+    </script>
+
+</body>
+
+</html>

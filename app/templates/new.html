@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Generate ID{% endblock %}
+{% block page_title %}Generate Document ID{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Generate New Document ID</h1>
+    <p>Fill in the details below to generate a unique sequence number.</p>
+</div>
+
+<div class="card" style="max-width:720px">
+    <form method="POST" action="/generate">
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label class="form-label">Office *</label>
+                <select class="form-control" name="office" required>
+                    <option value="">Select office...</option>
+                    {% for office in offices %}
+                    <option value="{{ office.code }}">
+                        {{ office.code }} — {{ office.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Project Code *</label>
+                <input class="form-control" name="project" list="project-list" required placeholder="e.g. BL-MIS"
+                    oninput="this.value=this.value.toUpperCase()">
+                <datalist id="project-list">
+                    {% for project in projects %}
+                    <option value="{{ project.code }}">
+                        {% endfor %}
+                </datalist>
+            </div>
+
+            <div class="form-group full">
+                <label class="form-label">Document Title *</label>
+                <input class="form-control" name="title" required placeholder="Enter document title...">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Document Type</label>
+                <select class="form-control" name="doc_type">
+                    <option value="">Select type...</option>
+                    {% for dt in doc_types %}
+                    <option value="{{ dt.code }}">
+                        {{ dt.code }} — {{ dt.desc }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Classification</label>
+                <select class="form-control" name="classification">
+                    <option value="">Select...</option>
+                    {% for c in classifications %}
+                    <option value="{{ c.code }}">
+                        {{ c.code }} — {{ c.definition }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Part Control</label>
+                <select class="form-control" name="part_control">
+                    <option value="">Select...</option>
+                    {% for p in part_controls %}
+                    <option value="{{ p.code }}">
+                        {{ p.code }} — {{ p.desc }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Version</label>
+                <select class="form-control" name="version">
+                    <option value="">Select...</option>
+                    {% for v in versions %}
+                    <option value="{{ v.code }}">
+                        {{ v.code }} — {{ v.desc }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+        {% if meta_fields %}
+        <div class="form-group full" style="margin-top:8px">
+            <div style="font-size:11px; font-weight:600; text-transform:uppercase;
+                    letter-spacing:0.5px; color:var(--text-muted); margin-bottom:12px;
+                    padding-bottom:8px; border-bottom:1px solid var(--border)">
+                Additional Fields
+            </div>
+        </div>
+
+        {% for field in meta_fields %}
+        <div class="form-group {% if loop.index is odd and loop.last %}full{% endif %}">
+            <label class="form-label">
+                {{ field.name }}
+                {% if field.required %}<span style="color:var(--danger)">*</span>{% endif %}
+            </label>
+
+            {% if field.field_type == "date" %}
+            <input class="form-control" type="date" name="meta_{{ field.name }}" {% if field.required %}required{% endif
+                %}>
+
+            {% elif field.field_type == "number" %}
+            <input class="form-control" type="number" name="meta_{{ field.name }}" {% if field.required %}required{%
+                endif %}>
+
+            {% else %}
+            <input class="form-control" type="text" name="meta_{{ field.name }}" placeholder="Enter {{ field.name }}..."
+                {% if field.required %}required{% endif %}>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+        {% endif %}
+
+
+        <br>
+        <button class="btn btn-primary" type="submit">Generate Document ID</button>
+        <a class="btn btn-secondary" href="/documents" style="margin-left:8px">
+            Cancel
+        </a>
+
+    </form>
+</div>
+
+{% endblock %}

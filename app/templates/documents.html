@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block page_title %}Document Registry{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Document Registry</h1>
+    <p>{{ total }} document(s) found</p>
+</div>
+
+<!-- SEARCH BAR -->
+<form method="GET" action="/documents">
+    <div class="search-bar">
+        <input class="form-control" name="q" value="{{ search }}" placeholder="Search by ID, title, project..."
+            style="width:260px">
+        <select class="form-control" name="office" style="width:150px">
+            <option value="">All Offices</option>
+            {% for office in offices %}
+            <option value="{{ office.code }}" {% if f_office==office.code %}selected{% endif %}>
+                {{ office.code }}
+            </option>
+            {% endfor %}
+        </select>
+        <select class="form-control" name="doc_type" style="width:150px">
+            <option value="">All Doc Types</option>
+            {% for dt in doc_types %}
+            <option value="{{ dt.code }}" {% if f_type==dt.code %}selected{% endif %}>
+                {{ dt.code }}
+            </option>
+            {% endfor %}
+        </select>
+        <select class="form-control" name="year" style="width:120px">
+            <option value="">All Years</option>
+            <option value="2026" {% if f_year=="2026" %}selected{% endif %}>2026</option>
+            <option value="2025" {% if f_year=="2025" %}selected{% endif %}>2025</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Search</button>
+        <a class="btn btn-secondary" href="/documents">Clear</a>
+    </div>
+</form>
+
+<!-- TABLE -->
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Document ID</th>
+                <th>Title</th>
+                <th>Office</th>
+                <th>Project</th>
+                <th>Doc Type</th>
+                <th>Classification</th>
+                <th>Version</th>
+                <th>Created By</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in documents %}
+            <tr>
+                <td style="color:var(--text-muted)">{{ loop.index }}</td>
+                <td>
+                    <a class="doc-id" href="/documents/{{ doc._id }}">
+                        {{ doc.document_id }}
+                    </a>
+                </td>
+                <td>{{ doc.title }}</td>
+                <td>{{ doc.metadata.office }}</td>
+                <td>{{ doc.metadata.project }}</td>
+                <td>{{ doc.metadata.doc_type }}</td>
+                <td>{{ doc.metadata.classification }}</td>
+                <td>{{ doc.metadata.version }}</td>
+                <td>{{ doc.created_by }}</td>
+                <td style="color:var(--text-muted); font-size:12px">
+                    {{ doc.created_at }}
+                </td>
+            </tr>
+            {% endfor %}
+            {% if documents|length == 0 %}
+            <tr>
+                <td colspan="10" style="text-align:center; color:var(--text-muted); padding:32px">
+                    No documents found.
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<br>
+<a class="btn btn-primary" href="/new">+ Generate New Document</a>
+<a class="btn btn-secondary" href="/export" style="margin-left:8px">↓ Export Excel</a>
+
+{% endblock %}
